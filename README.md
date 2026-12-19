@@ -1,12 +1,22 @@
-# Notification delivery during an outage
+# Azure Service Bus notification delivery in C#
 
-**If a provider accepts a message but loses the acknowledgement, will the customer receive two notifications?**
+The [.NET 10 worker](Program.cs) sends and consumes test messages using Azure.Messaging.ServiceBus. It separates transport message IDs from business keys and reconciles a lost acknowledgement against a simulated provider.
 
-An Azure Service Bus exercise on duplicate delivery, bounded retries and dead-letter handling.
+## Run locally
 
-## Scope
+```sh
+dotnet run -- --test
+```
 
-This is a companion lab for [Azure/azure-service-bus-emulator-installer](https://github.com/Azure/azure-service-bus-emulator-installer). The application and its history belong to the upstream contributors. The lab adds synthetic examples, a decision rule and a procedure for evaluating observations. The examples are test inputs, not measured results from a running application. The upstream project does not promise this lab's proposed behavior.
+The default test runs offline after package restore. It checks redelivery, retries, failure after three attempts and the six fixtures.
+
+### Optional broker demonstration
+
+Use a dedicated empty, non-session test queue with no other consumers. Configure SERVICEBUS_CONNECTION privately for an emulator or test namespace with send and listen permissions. Run `dotnet run -- --demo queue-name`. The demo sends four messages, including one logical duplicate, and leaves one failed message in the dead-letter queue. Cloud use can incur charges. Never use a shared or production queue.
+
+Receipts are process-local. Restarting loses deduplication history. The simulation does not send email or SMS.
+
+## Scenario
 
 ```mermaid
 flowchart TD
@@ -20,28 +30,8 @@ flowchart TD
   R -->|No| L[Dead-letter]
 ```
 
-## Try the rule offline
+## Test data and credits
 
-With jq 1.6 or newer, run the following in this directory.
+The examples in [cases.json](cases.json) include both accepted and rejected outcomes. The original jq check is optional. The application runs independently.
 
-```sh
-jq -e -f check.jq cases.json
-```
-
-All 6 cases should match their expected verdicts. A mismatch exits with an error. To evaluate your own observations, copy the JSON, keep each case ID unique and set `expected` to `true` for every outcome that must satisfy the rule. Keep test data fictional.
-
-The proposed policy allows up to three provider attempts per notification. A completed notification needs exactly one acceptance. Exhausted attempts without acceptance require dead-letter handling. A dead letter is a valid failure path, not successful delivery.
-
-## Collect observations
-
-1. Follow the upstream Docker instructions and open its linked .NET sender and receiver samples. Use a disposable local queue.
-2. Send two messages with the same logical notification key. Track provider acceptances separately from broker deliveries using a test double. The emulator supplies messaging, not an email provider.
-3. Model an unavailable provider for three attempts and inspect the dead-letter queue. Repeat with recovery on the second attempt.
-4. Simulate a lost acknowledgement after acceptance. Reconcile with the test provider before a retry. Record the terminal state once all attempts settle.
-
-
-Record the upstream revision, runtime, input, observed outcome and any limitations in a separate results file. Never commit credentials, real customer records or raw private traces. If the sample lacks a required observation, record that gap instead of treating it as a pass.
-
-## Attribution
-
-The [upstream project](https://github.com/Azure/azure-service-bus-emulator-installer) retains its own license and notices. Follow the linked project README for setup instructions. The offline check needs no cloud services.
+The [upstream project](https://github.com/Azure/azure-service-bus-emulator-installer) retains its own license and notices. The implementation here is a separate demonstration using synthetic data. No production service or real transaction is involved.

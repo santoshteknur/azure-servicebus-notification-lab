@@ -1,0 +1,9 @@
+bin/
+obj/
+node_modules/
+dist/
+.angular/
+__pycache__/
+.venv/
+*.sqlite*
+.env*
