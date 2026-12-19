@@ -1,0 +1,56 @@
+[
+  {
+    "id": "recovered",
+    "expected": true,
+    "trace": {
+      "attempts": 2,
+      "accepted": 1,
+      "state": "completed"
+    }
+  },
+  {
+    "id": "exhausted",
+    "expected": true,
+    "trace": {
+      "attempts": 3,
+      "accepted": 0,
+      "state": "dead-letter"
+    }
+  },
+  {
+    "id": "duplicate",
+    "expected": false,
+    "trace": {
+      "attempts": 2,
+      "accepted": 2,
+      "state": "completed"
+    }
+  },
+  {
+    "id": "lost",
+    "expected": false,
+    "trace": {
+      "attempts": 1,
+      "accepted": 0,
+      "state": "completed"
+    }
+  },
+  {
+    "id": "too-many",
+    "expected": false,
+    "trace": {
+      "attempts": 4,
+      "accepted": 1,
+      "state": "completed"
+    }
+  },
+  {
+    "id": "premature",
+    "expected": false,
+    "trace": {
+      "attempts": 1,
+      "accepted": 0,
+      "state": "dead-letter"
+    }
+  }
+]
