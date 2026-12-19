@@ -1,0 +1,2 @@
+# The optional fixture checker is separate from the application and its tests.
+/check.jq -linguist-detectable
